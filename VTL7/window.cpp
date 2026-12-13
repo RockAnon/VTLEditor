@@ -2,6 +2,8 @@
 #include "resource.h"
 #include "editor.h"
 #include "window.h"
+#include <string>
+#include "stats.h"
 
 void setup_main(HWND H)
 {
@@ -48,12 +50,12 @@ void setup_main(HWND H)
 		20, 552, 250, 26, H, (HMENU)IDB_MAKE_SILV, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_cntl_proc);
 
-	hw_new = CreateWindowEx(0, _T("Button"), _T("180cm"),
+	hw_new = CreateWindowEx(0, _T("Button"), (std::to_wstring(nm::height)+ _T("cm")).c_str(),
 		BS_PUSHBUTTON | WS_CHILD | WS_VISIBLE | WS_TABSTOP,
 		20, 584, 60, 26, H, (HMENU)IDB_MAKE_REGU, GetModuleHandle(NULL), NULL);
 	setup_control(hw_new, ghFont, scale_cntl_proc);
 
-	hw_new = CreateWindowEx(0, _T("Button"), _T("188cm"), 
+	hw_new = CreateWindowEx(0, _T("Button"), (std::to_wstring(buffed::height) + _T("cm")).c_str(),
 		BS_PUSHBUTTON | WS_CHILD | WS_VISIBLE | WS_TABSTOP,
 		80, 584, 60, 26, H, (HMENU)IDB_MAKE_BUFF, GetModuleHandle(NULL), NULL);
 	setup_control(hw_new, ghFont, scale_cntl_proc);
@@ -318,7 +320,80 @@ void setup_main(HWND H)
 				SetWindowSubclass(hw_new, scale_cntl_proc, 0, (DWORD_PTR)chd_rect);
 //				fprintf(pFile, "%d %d %d %d %d\r\n", ii, chd_rect->left, chd_rect->top, chd_rect->right-chd_rect->left, chd_rect->bottom-chd_rect->top);
 			}*/
+
+void update_com_labels()
+{
+	if (!IsWindow(ghw_tab1)) return;
+
+	for (int ii = 0; ii < 7; ii++)
+	{
+		HWND hw_com = GetDlgItem(ghw_tab1, IDB_COM_TRIC + ii);
+		if (!hw_com) continue;
+
+		TCHAR cs_name[64];
+		cs_name[0] = 0;
+		GetWindowText(hw_com, cs_name, 64);
+
+		//Drop any free markers from the label the com has right now
+		int n_len = (int)_tcslen(cs_name);
+		while (n_len > 0 && cs_name[n_len - 1] == _T('*')) cs_name[--n_len] = 0;
+
+		//Add a * if the card is in com_trick_array
+		for (int jj = 0; jj < std::size(com_trick_array); jj++)
+		{
+			if (ii == com_trick_array[jj])
+			{
+				_tcscat_s(cs_name, 64, _T("*"));
+			}
 			
+		}
+
+		SetWindowText(hw_com, cs_name);
+	}
+}
+
+void update_skill_card_labels()
+{
+	if (!IsWindow(ghw_tab1)) return;
+
+	for (int ii = 0; ii < 41; ii++)
+	{
+		HWND hw_card = GetDlgItem(ghw_tab1, IDB_SKIL_SCIS + ii);
+		if (!hw_card) continue;
+
+		TCHAR cs_name[64];
+		cs_name[0] = 0;
+		GetWindowText(hw_card, cs_name, 64);
+
+		//Drop any free markers from the label the card has right now
+		int n_len = (int)_tcslen(cs_name);
+		while (n_len > 0 && cs_name[n_len - 1] == _T('*')) cs_name[--n_len] = 0;
+		while (n_len > 0 && cs_name[n_len - 1] == _T('^')) cs_name[--n_len] = 0;
+
+		//Add a * if the card is in trick_array
+		for (int jj = 0; jj < std::size(trick_array); jj++)
+		{
+			if (ii == trick_array[jj])
+			{
+				_tcscat_s(cs_name, 64, _T("*"));
+			}
+
+		}
+		//Add a ^ if the card is in nm_trick_array
+		for (int jj = 0; jj < std::size(nm_trick_array); jj++)
+		{
+			if (ii == nm_trick_array[jj])
+			{
+				_tcscat_s(cs_name, 64, _T("^"));
+			}
+
+		}
+
+
+		SetWindowText(hw_card, cs_name);
+	}
+}
+
 void setup_tab1(HWND H)
 {
 	RECT *chd_rect;
@@ -597,7 +672,7 @@ void setup_tab1(HWND H)
 
 	x1=21, y1=364, xc=112+11; ydiff=20;
 
-	hw_new = CreateWindowEx(0, _T("Button"), _T("Trickster"), 
+	hw_new = CreateWindowEx(0, _T("Button"), _T("Trickster*"), 
 		BS_AUTOCHECKBOX | WS_TABSTOP | WS_CHILD | WS_VISIBLE, 
 		x1, y1, xc, 17, ghw_tab1, (HMENU)IDB_COM_TRIC, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_cntl_proc);
@@ -627,7 +702,7 @@ void setup_tab1(HWND H)
 		x1, y1+ydiff*5, xc, 17, ghw_tab1, (HMENU)IDB_COM_CROS, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_cntl_proc);
 
-	hw_new = CreateWindowEx(0, _T("Button"), _T("Long Ranger*"), 
+	hw_new = CreateWindowEx(0, _T("Button"), _T("Long Ranger"), 
 		BS_AUTOCHECKBOX | WS_TABSTOP | WS_CHILD | WS_VISIBLE, 
 		x1, y1+ydiff*6, xc, 17, ghw_tab1, (HMENU)IDB_COM_LNGR, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_cntl_proc);
@@ -670,7 +745,7 @@ void setup_tab1(HWND H)
 
 	x1=168+11, y1=24, ydiff=20, xc=126+11;
 
-	hw_new = CreateWindowEx(0, _T("Button"), _T("Scissors Feint"), 
+	hw_new = CreateWindowEx(0, _T("Button"), _T("Scissors Feint*"), 
 		BS_AUTOCHECKBOX | WS_TABSTOP | WS_CHILD | WS_VISIBLE, 
 		x1, y1, xc, 17, ghw_tab1, (HMENU)IDB_SKIL_SCIS, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_cntl_proc);
@@ -685,7 +760,7 @@ void setup_tab1(HWND H)
 		x1, y1+ydiff*2, xc, 17, ghw_tab1, (HMENU)IDB_SKIL_MARS, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_cntl_proc);
 
-	hw_new = CreateWindowEx(0, _T("Button"), _T("Sombrero"), 
+	hw_new = CreateWindowEx(0, _T("Button"), _T("Sombrero*"), 
 		BS_AUTOCHECKBOX | WS_TABSTOP | WS_CHILD | WS_VISIBLE, 
 		x1, y1+ydiff*3, xc, 17, ghw_tab1, (HMENU)IDB_SKIL_SOMB, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_cntl_proc);
@@ -720,7 +795,7 @@ void setup_tab1(HWND H)
 		x1, y1+ydiff*9, xc, 17, ghw_tab1, (HMENU)IDB_SKIL_ACRF, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_cntl_proc);
 
-	hw_new = CreateWindowEx(0, _T("Button"), _T("Heel Trick"), 
+	hw_new = CreateWindowEx(0, _T("Button"), _T("Heel Trick*"), 
 		BS_AUTOCHECKBOX | WS_TABSTOP | WS_CHILD | WS_VISIBLE, 
 		x1, y1+ydiff*10, xc, 17, ghw_tab1, (HMENU)IDB_SKIL_HEEL, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_cntl_proc);
@@ -735,7 +810,7 @@ void setup_tab1(HWND H)
 		x1, y1+ydiff*12, xc, 17, ghw_tab1, (HMENU)IDB_SKIL_ONET, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_cntl_proc);
 
-	hw_new = CreateWindowEx(0, _T("Button"), _T("Weighted Pass^"), 
+	hw_new = CreateWindowEx(0, _T("Button"), _T("Weighted Pass"), 
 		BS_AUTOCHECKBOX | WS_TABSTOP | WS_CHILD | WS_VISIBLE, 
 		x1, y1+ydiff*13, xc, 17, ghw_tab1, (HMENU)IDB_SKIL_WEIG, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_cntl_proc);
@@ -811,7 +886,7 @@ void setup_tab1(HWND H)
 	setup_control(hw_new, ghFont, scale_cntl_proc);
 
 	//New for 19
-	hw_new = CreateWindowEx(0, _T("Button"), _T("Double Touch*"), 
+	hw_new = CreateWindowEx(0, _T("Button"), _T("Double Touch"), 
 		BS_AUTOCHECKBOX | WS_TABSTOP | WS_CHILD | WS_VISIBLE, 
 		x1+144, y1, xc, 17, ghw_tab1, (HMENU)IDB_SKIL_DOUB, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_cntl_proc);
@@ -821,7 +896,7 @@ void setup_tab1(HWND H)
 		x1+144, y1+ydiff*1, xc, 17, ghw_tab1, (HMENU)IDB_SKIL_CROS, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_cntl_proc);
 
-	hw_new = CreateWindowEx(0, _T("Button"), _T("Step on Skill"), 
+	hw_new = CreateWindowEx(0, _T("Button"), _T("Step on Skill*"), 
 		BS_AUTOCHECKBOX | WS_TABSTOP | WS_CHILD | WS_VISIBLE, 
 		x1+144, y1+ydiff*2, xc, 17, ghw_tab1, (HMENU)IDB_SKIL_STEP, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_cntl_proc);
@@ -831,12 +906,12 @@ void setup_tab1(HWND H)
 		x1+144, y1+ydiff*3, xc, 17, ghw_tab1, (HMENU)IDB_SKIL_CHIP, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_cntl_proc);
 
-	hw_new = CreateWindowEx(0, _T("Button"), _T("Dipping Shots*"), 
+	hw_new = CreateWindowEx(0, _T("Button"), _T("Dipping Shots"), 
 		BS_AUTOCHECKBOX | WS_TABSTOP | WS_CHILD | WS_VISIBLE, 
 		x1+144, y1+ydiff*4, xc, 17, ghw_tab1, (HMENU)IDB_SKIL_DIPP, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_cntl_proc);
 
-	hw_new = CreateWindowEx(0, _T("Button"), _T("Rising Shots*"), 
+	hw_new = CreateWindowEx(0, _T("Button"), _T("Rising Shots"), 
 		BS_AUTOCHECKBOX | WS_TABSTOP | WS_CHILD | WS_VISIBLE, 
 		x1+144, y1+ydiff*5, xc, 17, ghw_tab1, (HMENU)IDB_SKIL_RISI, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_cntl_proc);

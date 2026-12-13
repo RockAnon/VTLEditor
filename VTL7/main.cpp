@@ -180,7 +180,7 @@ int APIENTRY _tWinMain(HINSTANCE I, HINSTANCE PI, LPTSTR CL, int SC)
 	ghw_main = CreateWindowEx(
 		0,
 		wc.lpszClassName,
-		_T("VTL11 Editor 1.0"),
+		_T("VTL12 Friendlies Editor 1.0"),
 		WS_OVERLAPPEDWINDOW,
 		20, 20, 1120+144, 700,
 		NULL, NULL, ghinst, NULL);
@@ -196,6 +196,9 @@ int APIENTRY _tWinMain(HINSTANCE I, HINSTANCE PI, LPTSTR CL, int SC)
 	}
 
 	srand(time(NULL));
+
+	update_skill_card_labels();
+	update_com_labels();
 
 	ShowWindow(ghw_main, SC);
 	UpdateWindow(ghw_main);
@@ -881,6 +884,7 @@ LRESULT CALLBACK wnd_proc(HWND H, UINT M, WPARAM W, LPARAM L)
 						//SendDlgItemMessage(ghw_main, IDC_PLAY_STYL, CB_GETCURSEL, 0, 0) gets the index of the current player's playstyle
 						int temp_playstyle = SendDlgItemMessage(ghw_main, IDC_PLAY_STYL, CB_GETCURSEL, 0, 0);
 						//golds get stat changes if they are certain playstyles, found in full_stat_array_playstyle_buff
+						//playstyles no longer give any stat buffs
 						for (ii = IDT_ABIL_ATKP;ii < gi_lastAbility;ii += 2) 
 						{
 							SendDlgItemMessage(ghw_tab1, ii, WM_SETTEXT, 0, (LPARAM)std::to_wstring(base_stat + stat_array_bonus[(ii - IDT_ABIL_ATKP) / 2] + full_stat_array_playstyle_buff[temp_playstyle][(ii - IDT_ABIL_ATKP) / 2]).c_str());
@@ -891,6 +895,11 @@ LRESULT CALLBACK wnd_proc(HWND H, UINT M, WPARAM W, LPARAM L)
 						SendDlgItemMessage(ghw_tab1, IDT_ABIL_INJU, WM_SETTEXT, 0, (LPARAM)std::to_wstring(injury_resistance).c_str());
 						SendDlgItemMessage(ghw_tab1, IDT_ABIL_WKUS, WM_SETTEXT, 0, (LPARAM)std::to_wstring(weak_foot_usage).c_str());
 						SendDlgItemMessage(ghw_tab1, IDT_ABIL_WKAC, WM_SETTEXT, 0, (LPARAM)std::to_wstring(weak_foot_accuracy).c_str());
+						if (temp_playstyle == 1 || temp_playstyle == 11 || temp_playstyle == 14) //goal poacher, b2b, or anchor man
+						{
+							SendDlgItemMessage(ghw_tab1, IDT_ABIL_WKUS, WM_SETTEXT, 0, (LPARAM)std::to_wstring(weak_foot_usage_debuff).c_str());
+							SendDlgItemMessage(ghw_tab1, IDT_ABIL_WKAC, WM_SETTEXT, 0, (LPARAM)std::to_wstring(weak_foot_accuracy_debuff).c_str());
+						}
 
 						/*wchar_t height[0x1000];
 
@@ -981,7 +990,12 @@ LRESULT CALLBACK wnd_proc(HWND H, UINT M, WPARAM W, LPARAM L)
 						SendDlgItemMessage(ghw_tab1, IDT_ABIL_INJU, WM_SETTEXT, 0, (LPARAM)std::to_wstring(injury_resistance).c_str());
 						SendDlgItemMessage(ghw_tab1, IDT_ABIL_WKUS, WM_SETTEXT, 0, (LPARAM)std::to_wstring(weak_foot_usage).c_str());
 						SendDlgItemMessage(ghw_tab1, IDT_ABIL_WKAC, WM_SETTEXT, 0, (LPARAM)std::to_wstring(weak_foot_accuracy).c_str());
-
+						int temp_playstyle = SendDlgItemMessage(ghw_main, IDC_PLAY_STYL, CB_GETCURSEL, 0, 0);
+						if (temp_playstyle == 1 || temp_playstyle == 11 || temp_playstyle == 14) //goal poacher, b2b, or anchor man
+						{
+							SendDlgItemMessage(ghw_tab1, IDT_ABIL_WKUS, WM_SETTEXT, 0, (LPARAM)std::to_wstring(weak_foot_usage_debuff).c_str());
+							SendDlgItemMessage(ghw_tab1, IDT_ABIL_WKAC, WM_SETTEXT, 0, (LPARAM)std::to_wstring(weak_foot_accuracy_debuff).c_str());
+						}
 						/*wchar_t height[0x1000];
 
 						SendDlgItemMessage(ghw_main, IDT_PLAY_HGT, WM_GETTEXT, (WPARAM)(sizeof(height) / sizeof(height[0])), (LPARAM)height);
@@ -1253,11 +1267,11 @@ LRESULT CALLBACK wnd_proc(HWND H, UINT M, WPARAM W, LPARAM L)
 						SendDlgItemMessage(ghw_tab1, IDT_ABIL_INJU, WM_SETTEXT, 0, (LPARAM)std::to_wstring(injury_resistance).c_str());
 						SendDlgItemMessage(ghw_tab1, IDT_ABIL_WKUS, WM_SETTEXT, 0, (LPARAM)std::to_wstring(weak_foot_usage).c_str());
 						SendDlgItemMessage(ghw_tab1, IDT_ABIL_WKAC, WM_SETTEXT, 0, (LPARAM)std::to_wstring(weak_foot_accuracy).c_str());
-
-						if (SendDlgItemMessage(ghw_tab1, IDS_PLAY_CB, TBM_GETPOS, 0, 0) == 2) //A position at CB
+						//no longer downgraded
+						/*if (SendDlgItemMessage(ghw_tab1, IDS_PLAY_CB, TBM_GETPOS, 0, 0) == 2) //A position at CB
 						{
 							SendDlgItemMessage(ghw_tab1, IDS_PLAY_CB, TBM_SETPOS, (WPARAM)TRUE, (LPARAM)1); //set it to a B position
-						}
+						}*/
 						/* no longer used
 						if (SendDlgItemMessage(ghw_tab1, IDS_PLAY_LB, TBM_GETPOS, 0, 0) == 2 || SendDlgItemMessage(ghw_tab1, IDS_PLAY_RB, TBM_GETPOS, 0, 0) == 2) //player has a playable position of LB or RB
 						{
@@ -1661,9 +1675,6 @@ void data_handler(const TCHAR *pcs_file_name)
 		Button_Enable(GetDlgItem(ghw_tab1, IDB_SKIL_SCIS+ii), FALSE); 
 	}
 
-	//Disable Long Throw
-	Button_SetCheck(GetDlgItem(ghw_tab1, IDB_SKIL_LTHR), BST_UNCHECKED);
-	Button_Enable(GetDlgItem(ghw_tab1, IDB_SKIL_LTHR), FALSE);
 
 	//Disable extra ability editboxes
 	EnableWindow(GetDlgItem(ghw_tab1, IDT_ABIL_TIPO), FALSE);
@@ -5981,6 +5992,11 @@ void update_squad(HWND hwnd)
 					player.height = height;
 					player.weak_use = weak_foot_usage-1; //-1 is needed to make this line up with expected usage
 					player.weak_acc = weak_foot_accuracy-1; //-1 is needed to make this line up with expected usage
+					if (player.play_style == 1 || player.play_style == 11 || player.play_style == 14) //goal poacher, b2b, or anchor man
+					{
+						player.weak_use = weak_foot_usage_debuff - 1; //-1 is needed to make this line up with expected usage
+						player.weak_acc = weak_foot_accuracy_debuff - 1; //-1 is needed to make this line up with expected usage
+					}
 					player.form = form-1; //-1 is needed to make this line up with expected usage
 					player.injury = injury_resistance-1; //-1 is needed to make this line up with expected usage
 					player.drib = base_stat + dribbling_bonus + full_stat_array_playstyle_buff[player.play_style][2];
@@ -6015,6 +6031,11 @@ void update_squad(HWND hwnd)
 					player.height = height;
 					player.weak_use = weak_foot_usage - 1; //-1 is needed to make this line up with expected usage
 					player.weak_acc = weak_foot_accuracy - 1; //-1 is needed to make this line up with expected usage
+					if (player.play_style == 1 || player.play_style == 11 || player.play_style == 14) //goal poacher, b2b, or anchor man
+					{
+						player.weak_use = weak_foot_usage_debuff - 1; //-1 is needed to make this line up with expected usage
+						player.weak_acc = weak_foot_accuracy_debuff - 1; //-1 is needed to make this line up with expected usage
+					}
 					player.form = form - 1; //-1 is needed to make this line up with expected usage
 					player.injury = injury_resistance - 1; //-1 is needed to make this line up with expected usage
 					player.drib = base_stat + dribbling_bonus;
@@ -6091,10 +6112,11 @@ void update_squad(HWND hwnd)
 						player.weak_acc = weak_foot_accuracy_debuff -1; //-1 is needed to make this line up with expected usage
 					}
 					*/
-					if (player.play_pos[9] == 2) //A position at CB
+					//no longer downgraded
+					/*if (player.play_pos[9] == 2) //A position at CB
 					{
 						player.play_pos[9] = 1; //change it to a B position
-					}
+					}*/
 					player.form = form - 1; //-1 is needed to make this line up with expected usage
 					player.injury = injury_resistance - 1; //-1 is needed to make this line up with expected usage
 					player.drib = base_stat + dribbling_bonus;

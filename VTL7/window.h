@@ -48,6 +48,9 @@ BOOL CALLBACK draw_children(HWND,LPARAM);
 void setup_control(HWND,HFONT,SUBCLASSPROC);
 void setup_combo(HWND,HFONT,SUBCLASSPROC);
 
+void update_skill_card_labels();
+void update_com_labels();
+
 //Global variables
 extern HINSTANCE ghinst;	//Main window instance
 extern HWND ghw_tabcon, ghw_tab1, ghw_tab2, ghw_tab3;

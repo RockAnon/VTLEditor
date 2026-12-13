@@ -3,6 +3,8 @@
 #include "editor.h"
 #include "resource.h"
 #include "stats.h"
+#include <vector>
+#include <algorithm>
 #ifndef UNICODE  
   typedef std::string tstring; 
   typedef std::stringstream tstringstream;
@@ -11,6 +13,24 @@
   typedef std::wstringstream tstringstream;
 #endif
 
+  //This array encodes the mapping between the registered position IDs (0-12) used in the player_export struct's reg_pos field
+  // and the corresponding index in the playable position array (player_export play_pos).  It is used to check that a player has 
+  // playable position set to A in the same position in which they are registered.
+  /* position	reg_pos	play_pos
+	  GK		0		12
+	  CB		1		9
+	  LB		2		10
+	  RB		3		11
+	  DMF		4		5
+	  CMF		5		6
+	  LMF		6		7
+	  RMF		7		8
+	  AMF		8		4
+	  LWF		9		2
+	  RWF		10		3
+	  SS		11		1
+	  CF		12		0 */
+int regPosToPlayPosMap[13] = { 12, 9, 10, 11, 5, 6, 7, 8, 4, 2, 3, 1, 0 };
 void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplayers, team_entry* gteams, int gnum_players)
 {
 	player_entry player;
@@ -178,9 +198,7 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
     int numManlet = 0;
     //bool usingRed = true;
 	//buff positions used
-	int buffPosition1 = -1;
-	int buffPosition2 = -1;
-	int buffPosition3 = -1;
+	std::vector<int> buffed_reg_positions = {};
 
 	//Run through all players once to determine height system
 	/*for (int ii = 0; ii < gteams[teamSel].num_on_team; ii++)
@@ -230,6 +248,7 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 		int weakFoot = 2;
         bool hasTrick = false;
 		bool hasTrickCom = false;
+		bool hasTrickAs = false;
 		int targetRate = 0;
 		//rating is no longer used:
 		int rating = player.clearing; //this needs to be a stat that isn't changed from base rates
@@ -264,94 +283,51 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 		}*/
 
 		//Check if registered pos has playable set to A
-        if(player.reg_pos == 12 && player.play_pos[0] != 2)
+		int requiredAPos = regPosToPlayPosMap[player.reg_pos];
+		if (player.play_pos[requiredAPos] != 2)
 		{
-            errorTot++;
+			errorTot++;
 			errorMsg << _T("Doesn't have A in registered position; ");
 		}
-        else if(player.reg_pos == 11 && player.play_pos[1] != 2)
-		{
-            errorTot++;
-			errorMsg << _T("Doesn't have A in registered position; ");
-		}
-        else if(player.reg_pos == 10 && player.play_pos[3] != 2)
-		{
-            errorTot++;
-			errorMsg << _T("Doesn't have A in registered position; ");
-		}
-        else if(player.reg_pos == 9 && player.play_pos[2] != 2)
-        {
-            errorTot++;
-			errorMsg << _T("Doesn't have A in registered position; ");
-		}
-        else if(player.reg_pos == 8 && player.play_pos[4] != 2)
-        {
-            errorTot++;
-			errorMsg << _T("Doesn't have A in registered position; ");
-		}
-        else if(player.reg_pos == 7 && player.play_pos[8] != 2)
-        {
-            errorTot++;
-			errorMsg << _T("Doesn't have A in registered position; ");
-		}
-        else if(player.reg_pos == 6 && player.play_pos[7] != 2)
-        {
-            errorTot++;
-			errorMsg << _T("Doesn't have A in registered position; ");
-		}
-        else if(player.reg_pos == 5 && player.play_pos[6] != 2)
-        {
-            errorTot++;
-			errorMsg << _T("Doesn't have A in registered position; ");
-		}
-        else if(player.reg_pos == 4 && player.play_pos[5] != 2)
-        {
-            errorTot++;
-			errorMsg << _T("Doesn't have A in registered position; ");
-		}
-        else if(player.reg_pos == 3 && player.play_pos[11] != 2)
-        {
-            errorTot++;
-			errorMsg << _T("Doesn't have A in registered position; ");
-		}
-        else if(player.reg_pos == 2 && player.play_pos[10] != 2)
-        {
-            errorTot++;
-			errorMsg << _T("Doesn't have A in registered position; ");
-		}
-        else if(player.reg_pos == 1 && player.play_pos[9] != 2)
-        {
-            errorTot++;
-			errorMsg << _T("Doesn't have A in registered position; ");
-		}
-        else if(player.reg_pos == 0)
-        {
-            numGK++;
-            if(player.play_pos[12] != 2)
-			{
-                errorTot++;
-				errorMsg << _T("Doesn't have A in registered position; ");
-			}
-        }
+
+		//Count number of registered GKs
+		if (player.reg_pos == 0) numGK++;
 
 		//Count A positions
 		int countA = 0;
+		int trickA = 0; //used by medals
 		for (int jj = 0; jj < 13; jj++)
 		{
 			if (player.play_pos[jj] == 2)
 				countA++;
 		}
-		int countB = 0; //used within player types
+		//Count B positions
+		int countB = 0;
+		for (int jj = 0; jj < 13; jj++)
+		{
+			if (player.play_pos[jj] == 1)
+				countB++;
+		}
 
 		//Can't have GK as second A
         if(countA > 1)
         {
-            if(player.play_pos[12] == 2) 
+            if(player.play_pos[12] == 2 && player.reg_pos!=0)
 			{
                 errorTot++;
 				errorMsg << _T("Has GK as second A position; ");
 			}
         }
+		//GKs must not have any other positions as A
+		if (player.reg_pos == 0)
+		{
+			if (countA > 1)
+			{
+				errorTot++;
+				errorMsg << _T("GKs may not have any second A positions");
+
+			}
+		}
 
 		/*if (countB > 0 && player.reg_pos != 0 && player.play_pos[12] == 1)
 		{
@@ -379,11 +355,11 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 		}*/
 
 		//No B positions allowed
-		/*if (countB > 0)
+		if (countB > 0)
 		{
 			errorTot++;
 			errorMsg << _T("No B positions allowed; ");
-		}*/
+		}
 
 		//Count cards
 		int numTrick = 0;
@@ -441,6 +417,22 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 		else totalSkills =28;
         for(int jj=0;jj< totalSkills;jj++)
         {
+			bool isNmTrick = false;
+			bool isTrick = false;
+			for (int kk = 0;kk < std::size(nm_trick_array);kk++)
+			{
+				if (nm_trick_array[kk] == jj)
+				{
+					isNmTrick = true;
+				}
+			}
+			for (int kk = 0;kk < std::size(trick_array);kk++)
+			{
+				if (trick_array[kk] == jj)
+				{
+					isTrick = true;
+				}
+			}
 			if (jj == 21 && player.play_skill[jj] == 0) //player does not have malicia
 			{
 				errorTot++;
@@ -457,14 +449,14 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 					//targetRate += captainStatBonus;
 					isCaptain = true;
 				}
-				//nonmedals can take one touch pass, weighted pass, and pinpoint crossing for free
-				if ((jj == 12 || jj == 13 || jj==14) && (player.height == buffed::height || player.height == nm::height || player.height == nm::gk_height))
+				//nonmedals can take skills in nm_trick_array for free
+				if (isNmTrick && (player.height == buffed::height || player.height == nm::height || player.height == nm::gk_height))
 				{
 					hasTrick = true;
 					numTrick++;
 				}
                 //Trick cards may be free, count number
-                if (jj == 34 || jj == 28 || jj == 16 || jj == 9 || jj == 11 || jj == 32 || jj == 33 || jj == 6 || jj == 21 || jj == 1 || jj == 2 || jj == 5 || jj == 29)
+                if (isTrick)
 				{
                     hasTrick = true;
 					numTrick++;
@@ -494,10 +486,18 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
         }
 		for (int jj = 0;jj < 7;jj++)
 		{
+			bool isTrickCom = false;
+			for (int kk = 0;kk < std::size(com_trick_array);kk++)
+			{
+				if (com_trick_array[kk] == jj)
+				{
+					isTrickCom = true;
+				}
+			}
 			if (player.com_style[jj])
 			{
 				numCom++;
-				if (jj == 6) //long ranger is free
+				if (isTrickCom)
 				{
 					hasTrickCom = true;
 					numTrickCom++;
@@ -534,17 +534,6 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 			cardMin = regSkillCardsMin;
 
 			weakFoot = weak_foot_usage;
-			//Count B positions
-			for (int jj = 0; jj < 13; jj++)
-			{
-				if (player.play_pos[jj] == 1)
-					countB++;
-			}
-			if (countB > 0)
-			{
-				errorTot++;
-				errorMsg << _T("Illegal B positions, only allowed on 188cm players at CB; ");
-			}
 
 			if (wcsncmp(player.name, L"ccc9900ff", 10) == 0 || wcsncmp(player.name, L"c51bbc4ff", 10) == 0) //name starts with gold or silver color
 			{
@@ -651,17 +640,6 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 				weakFoot = weak_foot_usage_debuff;
 			}
 			*/
-			//Count B positions
-			for (int jj = 0; jj < 13; jj++)
-			{
-				if (player.play_pos[jj] == 1)
-					countB++;
-			}
-			if (countB - player.play_pos[9] > 0) //B position at CB is ok
-			{
-				errorTot++;
-				errorMsg << _T("Illegal B positions, only allowed on 188cm players at CB; ");
-			}
 			if (wcsncmp(player.name, L"ccc9900ff", 10) == 0 || wcsncmp(player.name, L"c51bbc4ff", 10) == 0) //name starts with gold or silver color
 			{
 				errorTot++;
@@ -698,18 +676,18 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 			freeAPositions = free_a;
 
 			allowedHeight = height;
-			if (buffPosition1 == -1)
+			bool newRegPos = true;
+			for (int kk = 0;kk < buffed_reg_positions.size();kk++)
 			{
-				buffPosition1 = player.reg_pos;
+				if (buffed_reg_positions[kk] == player.reg_pos)
+				{
+					newRegPos = false;
+					break;
+				}
 			}
-			else if (buffPosition1!=player.reg_pos && buffPosition2 == -1)
+			if (newRegPos)
 			{
-				buffPosition2 = player.reg_pos;
-			}
-			else if (player.reg_pos != buffPosition1 && player.reg_pos != buffPosition2 && buffPosition3 == -1)
-			{
-				buffPosition3 = player.reg_pos;
-				//this will output a team level error later
+				buffed_reg_positions.push_back(player.reg_pos);
 			}
 
 			if (isCaptain)
@@ -724,15 +702,10 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 				errorMsg << _T("Only LB, RB, DMF, LMF, RMF, CMF, AMF, or SS registered position players can be buffed; ");
 			}
 			*/
-			if (player.play_pos[9] == 2)
-			{
-				errorTot++;
-				errorMsg << _T("188cm players may not have an A-position at CB, it must be downgraded to a B position; ");
-			}
 			if (player.play_pos[12] == 2)
 			{
 				errorTot++;
-				errorMsg << _T("188cm players may not have an A-position at GK; ");
+				errorMsg << buffed::height << _T("cm players may not have an A-position at GK; ");
 			}
 			if (player.reg_pos != 0 && player.form + 1 != form)
 			{
@@ -782,16 +755,9 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 			cardMin = medalSkillCardsMin;
 
 			weakFoot = weak_foot_usage;
-			//Count B positions
-			for (int jj = 0; jj < 13; jj++)
+			if (player.play_style == 1 || player.play_style == 11 || player.play_style == 14) //goal poacher, b2b, or anchor man
 			{
-				if (player.play_pos[jj] == 1)
-					countB++;
-			}
-			if (countB > 0)
-			{
-				errorTot++;
-				errorMsg << _T("Illegal B positions, only allowed on 188cm players at CB; ");
+				weakFoot = weak_foot_usage_debuff;
 			}
 
 			if (wcsncmp(player.name, L"c51bbc4ff", 10) != 0)
@@ -853,6 +819,40 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 				errorMsg << _T("Only 2 A positions for medals;");
 			}*/
 
+			if (player.reg_pos == 1 || player.reg_pos == 2 || player.reg_pos == 3) //cb, lb, or rb (blue positions)
+			{
+				for (int kk = 9; kk < 12; kk++)
+				{
+					if (player.play_pos[kk] == 2 && (regPosToPlayPosMap[player.reg_pos] != kk)) //not free if the reg pos
+					{
+						hasTrickAs = true;
+						trickA++;
+					}
+				}
+			}
+			if (player.reg_pos == 4 || player.reg_pos == 5 || player.reg_pos == 6 || player.reg_pos == 7 || player.reg_pos == 8) //dmf,cmf,lmf,rmf,amf (green positions)
+			{
+				for (int kk = 4; kk < 9; kk++)
+				{
+					if (player.play_pos[kk] == 2 && (regPosToPlayPosMap[player.reg_pos] != kk)) //not free if the reg pos
+					{
+						hasTrickAs = true;
+						trickA++;
+					}
+				}
+			}
+			if (player.reg_pos == 9 || player.reg_pos == 10 || player.reg_pos == 11 || player.reg_pos == 12) //lwf,rwf,ss,cf (red positions)
+			{
+				for (int kk = 0; kk < 4; kk++)
+				{
+					if (player.play_pos[kk] == 2 && (regPosToPlayPosMap[player.reg_pos] != kk)) //not free if the reg pos
+					{
+						hasTrickAs = true;
+						trickA++;
+					}
+				}
+			}
+
 			cardMod += numTrick;
 			//cardMod += min(free_coms, numCom-numTrickCom); 
 			cardLimit = skills + cardMod; 
@@ -895,16 +895,9 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 			cardMin = medalSkillCardsMin;
 
 			weakFoot = weak_foot_usage;
-			//Count B positions
-			for (int jj = 0; jj < 13; jj++)
+			if (player.play_style == 1 || player.play_style == 11 || player.play_style == 14) //goal poacher, b2b, or anchor man
 			{
-				if (player.play_pos[jj] == 1)
-					countB++;
-			}
-			if (countB > 0)
-			{
-				errorTot++;
-				errorMsg << _T("Illegal B positions, only allowed on 188cm players at CB; ");
+				weakFoot = weak_foot_usage_debuff;
 			}
 
 			if (wcsncmp(player.name, L"ccc9900ff", 10) != 0)
@@ -933,6 +926,39 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 				errorTot++;
 				errorMsg << _T("Only 2 A positions for medals;");
 			}*/
+			if (player.reg_pos == 1 || player.reg_pos == 2 || player.reg_pos == 3) //cb, lb, or rb (blue positions)
+			{
+				for (int kk = 9; kk < 12; kk++)
+				{
+					if (player.play_pos[kk] == 2 && (regPosToPlayPosMap[player.reg_pos] != kk)) //not free if the reg pos
+					{
+						hasTrickAs = true;
+						trickA++;
+					}
+				}
+			}
+			if (player.reg_pos == 4 || player.reg_pos == 5 || player.reg_pos == 6 || player.reg_pos == 7 || player.reg_pos == 8) //dmf,cmf,lmf,rmf,amf (green positions)
+			{
+				for (int kk = 4; kk < 9; kk++)
+				{
+					if (player.play_pos[kk] == 2 && (regPosToPlayPosMap[player.reg_pos] != kk)) //not free if the reg pos
+					{
+						hasTrickAs = true;
+						trickA++;
+					}
+				}
+			}
+			if (player.reg_pos == 9 || player.reg_pos == 10 || player.reg_pos == 11 || player.reg_pos == 12) //lwf,rwf,ss,cf (red positions)
+			{
+				for (int kk = 0; kk < 4; kk++)
+				{
+					if (player.play_pos[kk] == 2 && (regPosToPlayPosMap[player.reg_pos] != kk)) //not free if the reg pos
+					{
+						hasTrickAs = true;
+						trickA++;
+					}
+				}
+			}
 			//set the targets to the base stat+bonus+playstyle bonuses
 			//currently only golds get playstyle bonuses
 			//maybe try to order these as they are in the editor
@@ -1081,20 +1107,20 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 			cardsSwappedForAPositions--;
 		}
 
-		if (countA + countB > freeAPositions + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))))
+		if (countA - trickA + countB > freeAPositions + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))))
 		{
-			if (countA + countB > freeAPositions + max(0, cardLimit - cardCount - max(0,((numCom-numTrickCom)-freeCOMs))))
+			if (countA - trickA + countB > freeAPositions + max(0, cardLimit - cardCount - max(0,((numCom-numTrickCom)-freeCOMs))))
 			{
 				if (max(0, ((numCom - numTrickCom) - freeCOMs)) == 0) //hasn't exchanged any skill cards for com styles
 				{
 					errorTot++;
 					if (countB == 0)
 					{
-						errorMsg << _T("Has ") << countA << _T(" A positions, only allowed ") << freeAPositions + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))) << _T(". Remove non-free skill cards to add A position slots; ");
+						errorMsg << _T("Has ") << countA << _T(" A positions, only allowed ") << freeAPositions + trickA + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))) << _T(". Remove non-free skill cards to add A position slots; ");
 					}
 					else
 					{
-						errorMsg << _T("Has ") << countA+countB << _T(" A + B positions, only allowed ") << freeAPositions + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))) << _T(". Remove non-free skill cards to add A or B position slots; ");
+						errorMsg << _T("Has ") << countA+countB << _T(" A + B positions, only allowed ") << freeAPositions + trickA + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))) << _T(". Remove non-free skill cards to add A or B position slots; ");
 					}
 				}
 				else //exchanged at least 1 skill card for a com style
@@ -1102,11 +1128,11 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 					errorTot++;
 					if (countB == 0)
 					{
-						errorMsg << _T("Has ") << countA << _T(" A positions, only allowed ") << freeAPositions + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))) << _T(". Remove non-free skill cards or up to ") << (numCom - numTrickCom) - freeCOMs << _T(" non-free COM style(s) to add A position slots; ");
+						errorMsg << _T("Has ") << countA << _T(" A positions, only allowed ") << freeAPositions + trickA + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))) << _T(". Remove non-free skill cards or up to ") << (numCom - numTrickCom) - freeCOMs << _T(" non-free COM style(s) to add A position slots; ");
 					}
 					else
 					{
-						errorMsg << _T("Has ") << countA+countB << _T(" A + B positions, only allowed ") << freeAPositions + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))) << _T(". Remove non-free skill cards or up to ") << (numCom - numTrickCom) - freeCOMs << _T(" non-free COM style(s) to add A or B position slots; ");
+						errorMsg << _T("Has ") << countA+countB << _T(" A + B positions, only allowed ") << freeAPositions + trickA + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))) << _T(". Remove non-free skill cards or up to ") << (numCom - numTrickCom) - freeCOMs << _T(" non-free COM style(s) to add A or B position slots; ");
 					}
 					
 				}
@@ -1127,11 +1153,11 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 		}
 
 		//Check PES skill card limit of 10
-		//21 apparently can load over 10 cards, limit is set at 11 now.
-		if (cardCount > 11)
+		//21 apparently can load over 10 cards, limit is set at 15 now.
+		if (cardCount > 15)
 		{
 			errorTot++;
-			errorMsg << _T("Has ") << cardCount << _T(" skill cards, only allowed 11; ");
+			errorMsg << _T("Has ") << cardCount << _T(" skill cards, only allowed 15; ");
 		}
 
 		//Check COM hard cap
@@ -1285,17 +1311,6 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 			msgOut+=_T("\t");
 			msgOut+=errorMsg.str();
 		}
-		//warnings for disabled/enabled playstyles in exe
-		if (player.play_style == 1 && player.play_pos[0] == 2)
-		{
-			msgOut+= _T("\tWARNING: Goal Poacher does not activate at CF with current exe.");
-			msgOut += _T("\r\n");
-		}
-		if (player.play_style == 5 && player.play_pos[0] == 2)
-		{
-			msgOut+= _T("\tWARNING: Creative Playmaker activates at CF with current exe.");
-			msgOut += _T("\r\n");
-		}
 	}
 	//Team level errors
 	int diff;
@@ -1388,12 +1403,12 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
     if(numReg != nm::count)
     {
         errorTot++;
-        errorMsg << _T("Number of 178cm players is ") << numReg << _T(", should be ") << nm::count << _T("; ");
+        errorMsg << _T("Number of ") << nm::height << ("cm players is ") << numReg << _T(", should be ") << nm::count << _T("; ");
     }
 	if (numBuff != buffed::count)
 	{
 		errorTot++;
-		errorMsg << _T("Number of 188cm players is ") << numBuff << _T(", should be ") << buffed::count << _T("; ");
+		errorMsg << _T("Number of ") << buffed::height << ("cm players is ") << numBuff << _T(", should be ") << buffed::count << _T("; ");
 	}
     if(numSilver != silver::count)
     {
@@ -1405,11 +1420,6 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
         errorTot++;
         errorMsg << _T("Number of Gold medals is ") << numGold << _T(", should be ") << gold::count << _T("; ");
     }
-	if (buffPosition3 != -1)
-	{
-		errorTot++;
-		errorMsg << _T("Too many registered positions with 188cm players. Maximum is 2; ");
-	}
 	//check that there are no nonbuffed nonmedal players in registered positions that are buffed
 	for (int ii = 0; ii < gteams[teamSel].num_on_team; ii++)
 	{
@@ -1422,10 +1432,10 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 				break;
 			}
 		}
-		if ((player.reg_pos == buffPosition1 || player.reg_pos == buffPosition2) && player.height==nm::height)
+		if (player.height==nm::height && (std::find(buffed_reg_positions.begin(),buffed_reg_positions.end(),player.reg_pos) != buffed_reg_positions.end()))
 		{
 			errorTot++;
-			errorMsg << _T("Player ") << player.name << _T(" has the same registered position as a 188cm player, but isn't a 188cm player; ");
+			errorMsg << _T("Player ") << player.name << _T(" has the same registered position as a ") << buffed::height << ("cm player, but isn't a ") << buffed::height << ("cm player; ");
 		}
 
 	}
