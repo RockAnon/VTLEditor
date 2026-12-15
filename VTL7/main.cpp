@@ -180,7 +180,7 @@ int APIENTRY _tWinMain(HINSTANCE I, HINSTANCE PI, LPTSTR CL, int SC)
 	ghw_main = CreateWindowEx(
 		0,
 		wc.lpszClassName,
-		_T("VTL12 Friendlies Editor 1.0"),
+		_T("VTL12 Friendlies Editor 1.01"),
 		WS_OVERLAPPEDWINDOW,
 		20, 20, 1120+144, 700,
 		NULL, NULL, ghinst, NULL);
@@ -6518,4 +6518,50 @@ void update_tables()
 			SendDlgItemMessage(ghw_main, IDC_TEAM_LIST, CB_SETCURSEL, csel, 0);								
 		}
 	}
+}
+
+INT_PTR CALLBACK Tab1DlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
+{
+	if (message == WM_CTLCOLORSTATIC)
+	{
+		HDC hdcStatic = (HDC)wParam;
+		int ctrlID = GetDlgCtrlID((HWND)lParam);
+		COLORREF textColor = CLR_INVALID;
+
+		switch (ctrlID)
+		{
+			//cf, ss, lwf, rwf text
+			case IDC_STATIC_T5:
+			case IDC_STATIC_T6:
+			case IDC_STATIC_T7:
+			case IDC_STATIC_T8:
+				textColor = RGB(180, 0, 0); //Red
+				break;
+			//amf, lmf, rmf, cmf, dmf text
+			case IDC_STATIC_T9:
+			case IDC_STATIC_T10:
+			case IDC_STATIC_T11:
+			case IDC_STATIC_T12:
+			case IDC_STATIC_T13:
+				textColor = RGB(0, 128, 0); //Green
+				break;
+			//lb, rb, cb text
+			case IDC_STATIC_T14:
+			case IDC_STATIC_T15:
+			case IDC_STATIC_T16:
+				textColor = RGB(0, 0, 180); //Blue
+				break;
+			//gk text
+			case IDC_STATIC_T17:
+				textColor = RGB(148, 114, 0);
+				break;
+		}
+		if (textColor != CLR_INVALID)
+		{
+			SetTextColor(hdcStatic, textColor);
+			SetBkMode(hdcStatic, TRANSPARENT);
+			return (INT_PTR)GetStockObject(NULL_BRUSH);
+		}
+	}
+	return (INT_PTR)FALSE; 
 }

@@ -1114,7 +1114,22 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 				if (max(0, ((numCom - numTrickCom) - freeCOMs)) == 0) //hasn't exchanged any skill cards for com styles
 				{
 					errorTot++;
-					if (countB == 0)
+					if (isGold || isSilver) //medal player
+					{
+						if (player.reg_pos == 1 || player.reg_pos == 2 || player.reg_pos == 3) //cb, lb, or rb (blue positions)
+						{
+							errorMsg << _T("Has ") << countA-trickA-1 << _T(" non-blue A positions, only allowed ") << freeAPositions - 1 + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))) << _T(". Remove non-free skill cards to add A position slots; ");
+						}
+						if (player.reg_pos == 4 || player.reg_pos == 5 || player.reg_pos == 6 || player.reg_pos == 7 || player.reg_pos == 8) //dmf,cmf,lmf,rmf,amf (green positions)
+						{
+							errorMsg << _T("Has ") << countA - trickA - 1 << _T(" non-green A positions, only allowed ") << freeAPositions - 1 + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))) << _T(". Remove non-free skill cards to add A position slots; ");
+						}
+						if (player.reg_pos == 9 || player.reg_pos == 10 || player.reg_pos == 11 || player.reg_pos == 12) //lwf,rwf,ss,cf (red positions)
+						{
+							errorMsg << _T("Has ") << countA - trickA - 1 << _T(" non-red A positions, only allowed ") << freeAPositions - 1 + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))) << _T(". Remove non-free skill cards to add A position slots; ");
+						}
+					}
+					else if (countB == 0)
 					{
 						errorMsg << _T("Has ") << countA << _T(" A positions, only allowed ") << freeAPositions + trickA + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))) << _T(". Remove non-free skill cards to add A position slots; ");
 					}
@@ -1126,7 +1141,22 @@ void aatf_single(HWND hAatfbox, int pesVersion, int teamSel, player_entry* gplay
 				else //exchanged at least 1 skill card for a com style
 				{
 					errorTot++;
-					if (countB == 0)
+					if (isGold || isSilver) //medal player
+					{
+						if (player.reg_pos == 1 || player.reg_pos == 2 || player.reg_pos == 3) //cb, lb, or rb (blue positions)
+						{
+							errorMsg << _T("Has ") << countA - trickA - 1 << _T(" non-blue A positions, only allowed ") << freeAPositions - 1 + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))) << _T(". Remove non-free skill cards or up to ") << (numCom - numTrickCom) - freeCOMs << _T(" non-free COM style(s) to add A position slots; ");
+						}
+						if (player.reg_pos == 4 || player.reg_pos == 5 || player.reg_pos == 6 || player.reg_pos == 7 || player.reg_pos == 8) //dmf,cmf,lmf,rmf,amf (green positions)
+						{
+							errorMsg << _T("Has ") << countA - trickA - 1 << _T(" non-green A positions, only allowed ") << freeAPositions - 1 + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))) << _T(". Remove non-free skill cards or up to ") << (numCom - numTrickCom) - freeCOMs << _T(" non-free COM style(s) to add A position slots; ");
+						}
+						if (player.reg_pos == 9 || player.reg_pos == 10 || player.reg_pos == 11 || player.reg_pos == 12) //lwf,rwf,ss,cf (red positions)
+						{
+							errorMsg << _T("Has ") << countA - trickA - 1 << _T(" non-red A positions, only allowed ") << freeAPositions - 1 + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))) << _T(". Remove non-free skill cards or up to ") << (numCom - numTrickCom) - freeCOMs << _T(" non-free COM style(s) to add A position slots; ");
+						}
+					}
+					else if (countB == 0)
 					{
 						errorMsg << _T("Has ") << countA << _T(" A positions, only allowed ") << freeAPositions + trickA + max(0, cardLimit - cardCount - max(0, ((numCom - numTrickCom) - freeCOMs))) << _T(". Remove non-free skill cards or up to ") << (numCom - numTrickCom) - freeCOMs << _T(" non-free COM style(s) to add A position slots; ");
 					}

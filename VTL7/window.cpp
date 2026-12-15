@@ -399,8 +399,7 @@ void setup_tab1(HWND H)
 	RECT *chd_rect;
 	HWND hw_new, hw_bud;
 	int x1, x2, y1, y2, ydiff, xc;
-
-	ghw_tab1 = CreateDialog(GetModuleHandle(NULL), MAKEINTRESOURCE(IDD_TAB_ONE), ghw_tabcon, NULL);
+	ghw_tab1 = CreateDialog(GetModuleHandle(NULL), MAKEINTRESOURCE(IDD_TAB_ONE), ghw_tabcon, Tab1DlgProc);
 	//EnableThemeDialogTexture(ghw_tab1, ETDT_ENABLETAB);
 
 	//Subclass controls inside tab1 dialog
@@ -436,67 +435,67 @@ void setup_tab1(HWND H)
 	y1=44, ydiff=22, xc=26+5;
 
 	hw_new = CreateWindowEx(0, _T("Static"), _T("CF"), 
-		SS_SIMPLE | SS_NOPREFIX | WS_CHILD | WS_VISIBLE, 
+		SS_LEFT | SS_NOPREFIX | WS_CHILD | WS_VISIBLE, 
 		21, y1, xc, 17, ghw_tab1, (HMENU)IDC_STATIC_T5, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_static_proc);
 
 	hw_new = CreateWindowEx(0, _T("Static"), _T("SS"), 
-		SS_SIMPLE | SS_NOPREFIX | WS_CHILD | WS_VISIBLE, 
+		SS_LEFT | SS_NOPREFIX | WS_CHILD | WS_VISIBLE,
 		21, y1+ydiff*1, xc, 17, ghw_tab1, (HMENU)IDC_STATIC_T6, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_static_proc);
 
 	hw_new = CreateWindowEx(0, _T("Static"), _T("LWF"), 
-		SS_SIMPLE | SS_NOPREFIX | WS_CHILD | WS_VISIBLE, 
+		SS_LEFT | SS_NOPREFIX | WS_CHILD | WS_VISIBLE,
 		21, y1+ydiff*2, xc, 17, ghw_tab1, (HMENU)IDC_STATIC_T7, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_static_proc);
 
 	hw_new = CreateWindowEx(0, _T("Static"), _T("RWF"), 
-		SS_SIMPLE | SS_NOPREFIX | WS_CHILD | WS_VISIBLE, 
+		SS_LEFT | SS_NOPREFIX | WS_CHILD | WS_VISIBLE,
 		21, y1+ydiff*3, xc, 17, ghw_tab1, (HMENU)IDC_STATIC_T8, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_static_proc);
 
 	hw_new = CreateWindowEx(0, _T("Static"), _T("AMF"), 
-		SS_SIMPLE | SS_NOPREFIX | WS_CHILD | WS_VISIBLE, 
+		SS_LEFT | SS_NOPREFIX | WS_CHILD | WS_VISIBLE,
 		21, y1+ydiff*4, xc, 17, ghw_tab1, (HMENU)IDC_STATIC_T9, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_static_proc);
 
 	hw_new = CreateWindowEx(0, _T("Static"), _T("LMF"), 
-		SS_SIMPLE | SS_NOPREFIX | WS_CHILD | WS_VISIBLE, 
+		SS_LEFT | SS_NOPREFIX | WS_CHILD | WS_VISIBLE,
 		21, y1+ydiff*5, xc, 17, ghw_tab1, (HMENU)IDC_STATIC_T10, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_static_proc);
 
 	hw_new = CreateWindowEx(0, _T("Static"), _T("RMF"), 
-		SS_SIMPLE | SS_NOPREFIX | WS_CHILD | WS_VISIBLE, 
+		SS_LEFT | SS_NOPREFIX | WS_CHILD | WS_VISIBLE,
 		21, y1+ydiff*6, xc, 17, ghw_tab1, (HMENU)IDC_STATIC_T11, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_static_proc);
 
 	hw_new = CreateWindowEx(0, _T("Static"), _T("CMF"), 
-		SS_SIMPLE | SS_NOPREFIX | WS_CHILD | WS_VISIBLE, 
+		SS_LEFT | SS_NOPREFIX | WS_CHILD | WS_VISIBLE,
 		21, y1+ydiff*7, xc, 17, ghw_tab1, (HMENU)IDC_STATIC_T12, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_static_proc);
 
 	hw_new = CreateWindowEx(0, _T("Static"), _T("DMF"), 
-		SS_SIMPLE | SS_NOPREFIX | WS_CHILD | WS_VISIBLE, 
+		SS_LEFT | SS_NOPREFIX | WS_CHILD | WS_VISIBLE,
 		21, y1+ydiff*8, xc, 17, ghw_tab1, (HMENU)IDC_STATIC_T13, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_static_proc);
 
 	hw_new = CreateWindowEx(0, _T("Static"), _T("LB"), 
-		SS_SIMPLE | SS_NOPREFIX | WS_CHILD | WS_VISIBLE, 
+		SS_LEFT | SS_NOPREFIX | WS_CHILD | WS_VISIBLE,
 		21, y1+ydiff*9, xc, 17, ghw_tab1, (HMENU)IDC_STATIC_T14, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_static_proc);
 
 	hw_new = CreateWindowEx(0, _T("Static"), _T("RB"), 
-		SS_SIMPLE | SS_NOPREFIX | WS_CHILD | WS_VISIBLE, 
+		SS_LEFT | SS_NOPREFIX | WS_CHILD | WS_VISIBLE,
 		21, y1+ydiff*10, xc, 17, ghw_tab1, (HMENU)IDC_STATIC_T15, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_static_proc);
 
 	hw_new = CreateWindowEx(0, _T("Static"), _T("CB"), 
-		SS_SIMPLE | SS_NOPREFIX | WS_CHILD | WS_VISIBLE, 
+		SS_LEFT | SS_NOPREFIX | WS_CHILD | WS_VISIBLE,
 		21, y1+ydiff*11, xc, 17, ghw_tab1, (HMENU)IDC_STATIC_T16, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_static_proc);
 
 	hw_new = CreateWindowEx(0, _T("Static"), _T("GK"), 
-		SS_SIMPLE | SS_NOPREFIX | WS_CHILD | WS_VISIBLE, 
+		SS_LEFT | SS_NOPREFIX | WS_CHILD | WS_VISIBLE,
 		21, y1+ydiff*12, xc, 17, ghw_tab1, (HMENU)IDC_STATIC_T17, GetModuleHandle(NULL), NULL);	
 	setup_control(hw_new, ghFont, scale_static_proc);
 

@@ -61,3 +61,5 @@ void setup_main(HWND);
 void setup_tab1(HWND);
 void setup_tab2(HWND);
 void setup_tab3(HWND);
+
+INT_PTR CALLBACK Tab1DlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
